@@ -57,14 +57,19 @@ forbids horizontal `L1 -> L1` edges ([docs/architecture.md](../architecture.md))
 (`L1`) cannot depend on `pipecraft-solver-1d` (`L1`). Therefore:
 
 - The lowered topological graph view, `StressCriticality` classification, `StressCircuit`
-  partitioning, deterministic `10, 20, 30...` stress node alias assignment, and
-  `SegmentLoweringMap { lowered_elem_id, t_start, t_end }` ($t \in [0, 1]$) live in
-  **`pipecraft-graph` (`L0`)**. To avoid an upward `L0 -> L2` dependency on `pipecraft-doc`
+  partitioning, deterministic `10, 20, 30...` stress node alias assignment,
+  `SegmentLoweringMap { lowered_elem_id, t_start, t_end }` ($t \in [0, 1]$), and pure-SI solver/code
+  result DTOs (`CircuitSolveResult`, `ElementEndForces`, `NodalWrench`, `CodeCheckResult`,
+  `NozzleCheckResult`, `SpringSelectionResult`) live in **`pipecraft-graph` (`L0`)**. Shared
+  pure-SI ASME B31J flexibility (`k`) and SIF (`i_i, i_o, i_t, i_a`) evaluators live in
+  **`pipecraft-catalog` (`L0`)**. To avoid an upward `L0 -> L2` dependency on `pipecraft-doc`
   (`cases.json`), `pipecraft-graph` lowering accepts caller-supplied resolved SI cross-sections
   `(D_o, t, E_ref)` and an opaque per-segment `CaseStateHash` (`u64`).
-- Both **`pipecraft-solver-1d` (`L1`)** and **`pipecraft-iso` (`L1`, Stress Isometrics)** consume
-  the exact same `L0` lowered circuit topology so node aliases, circuit boundaries, and restraint
-  locations are guaranteed consistent across solver output and drawings.
+- **`pipecraft-solver-1d` (`L1`)**, **`pipecraft-codes` (`L1`)**, and **`pipecraft-iso` (`L1`,
+  Stress Isometrics)** all consume the exact same `L0` lowered circuit topology, `L0` ASME B31J
+  evaluators, and `L0` result DTOs so node aliases, circuit boundaries, restraint reactions, and
+  code utilization contours stay consistent across solver output, code checks, and drawings with
+  zero horizontal `L1 -> L1` dependencies.
 - **`pipecraft-brep` (`L1`)** remains `wgpu`-free and emits pure-SI analytical primitive buffers
   consumed by **`pipecraft-ui` (`L5`)**, which owns camera-relative `f32` rebasing, `wgpu 30`
   storage buffers, and WGSL shaders.

@@ -13,9 +13,10 @@ commercial software.
 
 ### 1. Allowed Permissive Licences
 Approved dependency licences (enforced by `deny.toml` and `cargo xtask licences --check`):
-`MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `Zlib`, `Unicode-3.0`,
-`MPL-2.0` (unmodified crate dependency), `CC0-1.0`, and `OFL-1.1` (fonts listed in
-[ATTRIBUTION.md](../../ATTRIBUTION.md)).
+`0BSD`, `MIT`, `Apache-2.0`, `Apache-2.0 WITH LLVM-exception`, `BSD-2-Clause`, `BSD-3-Clause`,
+`BSL-1.0`, `CDLA-Permissive-2.0`, `ISC`, `Unlicense`, `Zlib`, `Unicode-3.0`,
+`MPL-2.0` (unmodified crate dependency), `CC0-1.0`, `OFL-1.1`, and `Ubuntu-font-1.0` (fonts listed
+in [ATTRIBUTION.md](../../ATTRIBUTION.md)).
 
 ### 2. Geometry Kernel: SolidCraft (`solidcore`)
 PipeCraft depends on `SolidCraft` (`https://github.com/tangency-labs/solidcraft`, pinned at

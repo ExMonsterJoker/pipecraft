@@ -82,38 +82,45 @@ immutable `NodeId` / `SegmentId` model without sequential-index churn:
 
 ### Constant-`NPS` Straight-Edge Invariant
 
-Every `RunEdge` in Stage 1 connects two `Workpoint` nodes along **one straight 3D centerline** with
-**one** `NominalSize` (`NPS` / `DN`) and **one** `PipingSpecId`:
+Every `RunEdge` in Stage 1 connects two `(WorkpointId, PortSlot)` endpoints (`PortSlot::Center`
+for standard workpoints; `PortSlot::LargeEnd` / `PortSlot::SmallEnd` for `SizeTransition`) along
+**one straight 3D centerline** with **one** `NominalSize` (`NPS` / `DN`) and **one** `PipingSpecId`:
 
 - **`WorkpointKind` (explicit graph nodes):**
   - `NozzleAnchor` — bound to an equipment nozzle (parametric or `.craftx` persistent face).
   - `Corner` — a **single** tangent-intersection node; elbows are synthesized in Stage 2.
   - `BranchJunction` — a single header-to-branch intersection node (tee, reducing tee, or olet).
   - `SizeTransition` — concentric or eccentric reducer (`Concentric`, `EccentricFlatOnBottom`,
-    `EccentricFlatOnTop`, `EccentricAlongAxis`). In Stage 2, a `SizeTransition` expands into two
-    **distinct derived port centerlines** (`LargeEnd` $\mathbf{p}_{\text{large}}$ and `SmallEnd`
-    $\mathbf{p}_{\text{small}}$) from `ResolvedSpecBindings` so both incoming and outgoing
-    `RunEdge`s remain strictly collinear along their own straight axes (never tilted). **Axial
-    take-out convention:** the Stage 1 `Workpoint` anchors at the **large-end face datum** along
-    the large-end centerline, and the full axial reducer length $L_{\text{red}}$ is taken out on
-    the **small-end side** along unit axis $\hat{\mathbf{d}}$:
-    $\mathbf{p}_{\text{small}} = \mathbf{p}_{\text{large}} + L_{\text{red}}\hat{\mathbf{d}} + \Delta\mathbf{x}_{\perp}$,
-    where $|\Delta\mathbf{x}_{\perp}| = |D_{\text{o},1} - D_{\text{o},2}| / 2$ for eccentric
-    reducers (and $\mathbf{0}$ for concentric), keeping downstream `BOP`/`TOP`-locked runs
-    collinear across catalog changes. When flow/routing enters from the small end toward the large
-    end, the same geometric rule anchors at the large-end face and projects $L_{\text{red}}$ back
-    along $-\hat{\mathbf{d}}$.
+    `EccentricFlatOnTop`, `EccentricAlongAxis`) carrying an explicit unit axis $\hat{\mathbf{d}}$
+    (from large end toward small end) and two logical port slots (`LargeEnd`, `SmallEnd`).
+    **Axial & transverse datum convention:** the Stage 1 `Workpoint` position anchors at the
+    **large-end face datum** $\mathbf{p}_{\text{large}}$ along the large-end centerline. The
+    small-end datum centerline is parallel to $\hat{\mathbf{d}}$ and offset transversely by
+    $\Delta\mathbf{x}_{\perp}$ ($|\Delta\mathbf{x}_{\perp}| = |D_{\text{o},1} - D_{\text{o},2}| / 2$
+    for eccentric reducers, $\mathbf{0}$ for concentric), so its Stage 1 pre-setback origin sits at
+    $\mathbf{p}_{\text{small,datum}} = \mathbf{p}_{\text{large}} + \Delta\mathbf{x}_{\perp}$ and
+    Stage 2 takes out the full axial reducer length $L_{\text{red}}$ along $\hat{\mathbf{d}}$ to
+    place the small-end weld face at
+    $\mathbf{p}_{\text{small}} = \mathbf{p}_{\text{small,datum}} + L_{\text{red}}\hat{\mathbf{d}}$.
+    Because the small-end `RunEdge` binds to `PortSlot::SmallEnd` (origin
+    $\mathbf{p}_{\text{small,datum}}$), both incoming and outgoing `RunEdge`s remain strictly
+    collinear along their own parallel axes in Stage 1 and Stage 2 (never tilted), and
+    `BOP`/`TOP`-locked downstream runs stay collinear across catalog changes. When flow/routing
+    enters from the small end toward the large end, the same geometric rule anchors at
+    $\mathbf{p}_{\text{large}}$ with $\hat{\mathbf{d}}$ pointing from large end to small end.
   - `TerminalEnd` — cap, blind flange, or open vent/drain termination.
 - **`StationAnchor` (inline offsets on `RunEdge`):**
   Pure inline components (`Valve`, `PermanentStrainer`, `StartUpStrainer`, `Flowmeter`,
   `OrificeAssembly`, `Bellows`, `CheckValve`, `InstrumentTap`, `SpoolFieldWeld`) attach to a
-  `RunEdge` via offsets measured along the **nominal Stage 1 `Workpoint`-to-`Workpoint` datum
-  centerline** (pre-setback), so changing elbow radii, tee setbacks, or reducer lengths never
-  silently shifts anchor datums; Stage 2 checks encroachment against post-setback weld faces:
-  - `FromStart(f64)` — distance in SI `m` from the edge's start `Workpoint` datum;
-  - `FromEnd(f64)` — distance in SI `m` from the edge's end `Workpoint` datum (keeps valves parked
+  `RunEdge` via offsets measured along the **nominal Stage 1 port-datum-to-port-datum centerline**
+  (pre-setback; identical to `Workpoint`-to-`Workpoint` except on a `SizeTransition::SmallEnd` edge
+  which starts from $\mathbf{p}_{\text{small,datum}}$), so changing elbow radii, tee setbacks, or
+  reducer lengths never silently shifts anchor datums; Stage 2 checks encroachment against
+  post-setback weld faces:
+  - `FromStart(f64)` — distance in SI `m` from the edge's start port datum;
+  - `FromEnd(f64)` — distance in SI `m` from the edge's end port datum (keeps valves parked
     at a fixed clearance from an elbow or tee even when the run stretches); or
-  - `Ratio(f64)` — normalized fraction $t \in [0, 1]$ between the two `Workpoint` datums.
+  - `Ratio(f64)` — normalized fraction $t \in [0, 1]$ between the two port datums.
 - **`SupportAttachment`:** `OnRun { edge, station }` for line supports/guides/shoes/springs, or
   `OnWorkpoint { workpoint, lug_offset_m }` for elbow trunnions and anchor lugs.
 
@@ -269,7 +276,10 @@ route = [
     so re-applying an edited `.pc.toml` updates entities in place without churning IDs or
     invalidating `results/<case_id>.bin`.
 - **`blueprint.export`** writes canonical sorted `.pc.toml` (`units` header, sorted tables and
-  keys) back out for deterministic diffing.
+  keys) directly from Stage 1 entities (preserving `external_key` aliases and stored `up_to_bop`
+  locks, and emitting explicit orthogonal leg steps for runs expanded by `connect_to` or
+  `template.*`) so `blueprint.apply -> blueprint.export -> blueprint.apply` round-trips
+  deterministically.
 
 ### Gear 2 — Surgical `CommandSpec` Calls & Atomic `batch`
 

@@ -21,10 +21,10 @@ PipeCraft uses a **right-handed `+Z`-up** plant frame:
 | Mass / Linear mass / Density | `kg` / `kg/m` / `kg/m^3` | Pipe, fluid, insulation, lining |
 | Force, spring load, weight | `N` | |
 | Moment, torque | `N·m` | |
-| Pressure, stress, elastic modulus, allowable stress | `Pa` | Design, operating, hydro, `S_c`, `S_h`, `E` |
+| Pressure, stress, elastic modulus, allowable stress | `Pa` | Process pressures store **gauge** `Pa` (`P_i_gauge`, `P_o_gauge`, with `P_o_gauge = 0` at ambient sea level; absolute inputs `MPaa`/`bara`/`psia` convert via `STANDARD_ATM_PA = 101_325.0 Pa`); `S_c`, `S_h`, `E` in `Pa` |
 | Translational stiffness / Spring rate | `N/m` | Supports, guides, variable springs |
 | Rotational stiffness | `N·m/rad` | |
-| `6x6` flexibility matrix blocks | `m/N`, `m/(N·m)`, `rad/(N·m)` | Returned from `fieldcraft-WARP3D` submodels |
+| `6x6` flexibility matrix blocks | `m/N`, `m/(N·m)` / `rad/N`, `rad/(N·m)` | Returned from `fieldcraft-WARP3D` submodels |
 | Absolute temperature | `K` | Operating, design, ambient |
 | Temperature difference ($\Delta T$) | `K` | Offset-free |
 | Thermal expansion coefficient ($\alpha$) | `1/K` | |
@@ -44,20 +44,26 @@ kernel boundary (and `.craftx`/STEP adapters in `pipecraft-io`) through
 
 ## Display Presets (`DisplaySystem`)
 
-| Preset | Length | Pressure / Stress | Force | Moment | Temp |
-|---|---|---|---|---|---|
-| `metric-piping` (default) | `mm` | `MPa` (or `barg`) | `N` | `N·m` | `°C` |
-| `us-customary-piping` | `in` / `ft` | `psig` / `psi` | `lbf` | `ft·lbf` | `°F` |
-| `si` | `m` | `Pa` | `N` | `N·m` | `K` |
-| `mm-t-s-N-MPa` | `mm` | `MPa` | `N` | `N·mm` | `°C` |
+| Preset | Length (Layout / Detail) | Mass / Density | Pressure / Stress | Force | Moment | Temp |
+|---|---|---|---|---|---|---|
+| `metric-piping` (default) | `m` (coords, spans, BOP) / `mm` (OD, wall, insul, gaps) | `kg` / `kg/m^3` | `MPag` (or `barg`) / `MPa` | `N` | `N·m` | `°C` |
+| `us-customary-piping` | `ft` (coords, spans, BOP) / `in` (OD, wall, insul, gaps) | `lbm` / `lbm/ft^3` | `psig` / `psi` | `lbf` | `ft·lbf` | `°F` |
+| `si` | `m` / `m` | `kg` / `kg/m^3` | `Pa` (gauge) / `Pa` | `N` | `N·m` | `K` |
+| `mm-t-s-N-MPa` | `mm` / `mm` | `t` (`1000 kg`) / `t/mm^3` | `MPag` / `MPa` | `N` | `N·mm` | `°C` |
 
 - **Exact decimal scaling:** Power-of-ten conversions (`mm <-> m`, `MPa <-> Pa`) scale on the
   shortest decimal representation so `3.97 mm` round-trips cleanly.
+- **Gauge vs. absolute pressures:** Process pressures distinguish gauge (`MPag`, `barg`, `psig`) from
+  absolute (`MPaa`, `bara`, `psia`) at all boundaries (including `.pc.toml` blueprints). Converting
+  absolute to internal gauge `Pa` subtracts `STANDARD_ATM_PA` (`101_325.0 Pa`); vacuum/external
+  pressure and Sparks closed-end thrust (`F_end = p_i * pi * a^2 - p_o * pi * b^2`) operate on
+  consistent internal `Pa` with explicit `P_o_gauge`.
 - **Temperature offsets:** Absolute `°C` adds `273.15` to reach `K`; absolute `°F` computes
   `(F + 459.67) * 5/9`. Temperature *differences* (`ΔT`) apply only the scale factor (`1` or `5/9`),
   never an offset.
 - **Boundaries:** Command inputs, replies (with explicit `units` map), UI forms/legends,
-  `.pcf`/`.csv`/`.dexpi` import-export, `deck.write`, and stress reports convert at the boundary.
+  `.pc.toml`/`.pcf`/`.csv`/`.dexpi` import-export, `deck.write`, and stress reports convert at the
+  boundary.
 
 ## Scale-Separated Nonlinear Convergence Norms
 
@@ -70,7 +76,10 @@ changes and plant scale:
 ## AST Gate: `cargo xtask unit-factors`
 
 `cargo xtask unit-factors` parses non-test Rust sources with `syn` and fails on raw conversion
-literals (`1e-3`, `1000.0`, `1e6`, `25.4`, `0.0254`, `0.3048`, `273.15`, `459.67`,
+literals (`1e-3`, `1000.0`, `1e6`, `25.4`, `0.0254`, `0.3048`, `273.15`, `459.67`, `101325.0`,
 `4.4482216152605`, `6894.757293168361`, `9.80665`, `9.81`, etc.) outside `pipecraft-units`.
-Dimensionless constants, tolerances, or standard-clause empirical constants that share a numeric
-value must carry an inline `// unit-factors: <reason>` comment.
+`pipecraft-units` exports canonical SI physical constants (`STANDARD_GRAVITY_M_S2 = 9.80665`,
+`STANDARD_ATM_PA = 101_325.0`, `WATER_DENSITY_REF_KG_M3 = 1000.0` for `fluid_sg` conversions) so
+downstream crates never hardcode raw literals. Dimensionless constants, tolerances, or
+standard-clause empirical constants that share a numeric value must carry an inline
+`// unit-factors: <reason>` comment.
