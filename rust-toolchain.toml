@@ -1,0 +1,7 @@
+# One Rust toolchain for every local and CI build, matching SolidCraft and fieldcraft-WARP3D so
+# compiler caches and clippy lints stay aligned.
+[toolchain]
+channel = "1.99.1"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown"]
+profile = "minimal"

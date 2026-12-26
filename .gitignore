@@ -1,0 +1,33 @@
+# Build & packaging outputs (keep Cargo.lock tracked)
+/target/
+/target*/
+/dist/
+/pkg/
+/wasm-dist/
+/THIRD-PARTY-LICENSES.txt
+
+# Worktrees, agent scratch & project-local configs
+/worktrees/
+/.agent-files/
+/plan/
+*.local.md
+/.agents/rules/local-references.md
+
+# PipeCraft atomic backups & crash-recovery autosaves
+/recovery/
+*.pc.bak
+*.pipecraft.bak
+*.v[0-9]*.pc
+*.v[0-9]*.pipecraft
+*.backup.pc
+*.backup.pipecraft
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+__pycache__/
+.idea/
+.vscode/
