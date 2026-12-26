@@ -20,17 +20,18 @@ flowchart TD
 
 ## Crates and Layers
 
-`cargo xtask layers` enforces strictly downward-only dependencies: a crate at layer `L_k` may
-depend only on crates in strictly lower layers (`< L_k`).
+`cargo xtask layers` enforces strictly downward-only `L_k -> L_j` (`j < k`) dependencies, plus the
+acyclic foundation DAG `pipecraft-units -> pipecraft-catalog -> pipecraft-graph` inside `L0`
+(with zero horizontal `L1 -> L1` edges).
 
 | Layer | Crate | Role | Status |
 |---|---|---|---|
 | **L0** | `pipecraft-units` | Strict SI internal types (`m, kg, s, N, Pa, K, rad`), display presets (`metric-piping`, `us-customary-piping`, `si`, `mm-t-s-N-MPa`), exact decimal and temperature-offset conversions, discrete `NominalSize` (`NPS`/`DN`), and `solidcore` `m <-> mm` seam helpers. | planned |
-| **L0** | `pipecraft-catalog` | Clean-room procedural dimensional generators (ASME B36.10M, B36.19M, B16.9, B16.5, B16.47, B16.11, B16.10, MSS SP-97) and temperature-dependent material property cards (`E(T)`, `nu`, `rho`, `alpha(T)`, `S_c`, `S_h(T)`, `S_y(T)`, `E_j`, `W(T)`), returning SI values. | planned |
-| **L0** | `pipecraft-graph` | Attributed piping network (`Plant -> Area -> System -> Line -> Run -> {Node, Port, Segment, Fitting, InlineComponent, Support, NozzleAnchor}`), immutable opaque topological IDs (`NodeId`, `SegmentId`, `SupportId`, `LineId`), deterministic `10, 20, 30...` stress node aliases, and topological revision hashes. | planned |
+| **L0** | `pipecraft-catalog` | Clean-room procedural dimensional generators (ASME B36.10M, B36.19M, B16.9, B16.5, B16.47, B16.11, B16.10, MSS SP-97), compound analytical layout/maintenance-clearance primitive envelopes, default `StressLowering` rules, and temperature-dependent material property cards (`E(T)`, `nu`, `rho`, `alpha(T)`, `S_c`, `S_h(T)`, `S_y(T)`, `E_j`, `W(T)`), returning SI values. | planned |
+| **L0** | `pipecraft-graph` | Attributed piping network (`Plant -> Area -> System -> Line -> Run -> {Node, Port, Segment, Fitting, InlineComponent, Support, NozzleAnchor}`), immutable opaque topological IDs (`NodeId`, `SegmentId`, `SupportId`, `LineId`), `StressCriticality` & `StressLowering` overrides, deterministic `StressCircuit` partitioning (consuming caller-resolved SI cross-sections and opaque `CaseStateHash` keys), `SegmentLoweringMap`, lowered stress node aliases (`10, 20, 30...`), and topological revision hashes. | planned |
 | **L1** | `pipecraft-spec` | `PipingSpec` rule engine: schedule and pressure-rating enforcement, branch table matrix, automatic flange/gasket/bolt kit pairing, and minimum wall/corrosion checks. | planned |
-| **L1** | `pipecraft-brep` | The sole geometry door to `solidcore-*`: converts SI `m <-> mm` at the kernel boundary, wraps `solidcore` calls in panic guards, builds Tier 0 shader-instanced primitives, Tier 1 cached SKU outer/insulation/clearance meshes + spatial BVH for clashes, lazy Tier 2 exact `solidcore` B-reps (`solidcore-ops`, `-sweep`, `-ssi`, `-offset`, `-blend`, `-tess`, `-hlr`), and $L_{\text{cut}} \ge 2.5\sqrt{R t}$ submodel slices. | planned |
-| **L1** | `pipecraft-solver-1d` | The sole solver door to `fieldcraft-model`, `fieldcraft-parallel`, `fieldcraft-fem`, and `fieldcraft-solver`: reuses `beam3.rs`, `frame.rs`, and `pipe.rs` (Lamé thick-wall + Sparks 1984 closed-end cap thrust and true vs effective axial force) and `fieldcraft-solver` (supernodal Cholesky/`LDL^T`, Newton-Raphson contact, and in `M7` Block Lanczos modal, response-spectrum, harmonic, PSD, implicit dynamics, linear buckling). Adds Karman/ASME B31J curved-pipe ovalization & 1/2-flange stiffening, miter bends, B31J directional tee flexibility matrices & SIFs (`i_i, i_o, i_t, i_a`), rigid valves/flanges with eccentric actuator CGs, bellows ($P \cdot A_{\text{eff}}$ thrust), unilateral resting shoes + gaps + coupled circular Coulomb friction cones ($\sqrt{F_x^2 + F_y^2} \le \mu F_n$) + optional P-Delta, and 4-step MSS SP-58 spring hanger sizing. | planned |
+| **L1** | `pipecraft-brep` | The sole geometry door to `solidcore-*`: converts SI `m <-> mm` at the kernel boundary, wraps `solidcore` calls in panic guards, emits `wgpu`-free Tier 0 pure-SI analytical primitive buffers (straight cylinders, tori, frustums, compound strainer/valve clearance envelopes), builds Tier 1 cached SKU outer/insulation/clearance meshes + spatial BVH with `O(1)` analytical cylinder/capsule/OBB clash narrow-phase filtering, lazy Tier 2 exact `solidcore` B-reps (`solidcore-ops`, `-sweep`, `-ssi`, `-offset`, `-blend`, `-tess`, `-hlr`), and $L_{\text{cut}} \ge 2.5\sqrt{R t}$ submodel slices. | planned |
+| **L1** | `pipecraft-solver-1d` | The sole solver door to `fieldcraft-model`, `fieldcraft-parallel`, `fieldcraft-fem`, and `fieldcraft-solver`: compiles lowered `StressCircuit` subgraphs (`ElideAndCoalesce` with retained interior `StressEvalStation` SIFs and analytical parabolic moment reconstruction, inhomogeneous kinematic `RigidSpan` valves/strainers/heavy meters with thermal growth, Sparks closed-end port pressure thrust, debris mass & eccentric CG, `CodeElement`, and `DecoupledBranch` tributary header masses / multi-root imposed-displacement child solves; [RFC 0002](rfcs/0002-plant-scale-optimization.md)); reuses `beam3.rs`, `frame.rs`, and `pipe.rs` (Lamé thick-wall + Sparks 1984 closed-end cap thrust and true vs effective axial force) and `fieldcraft-solver` (supernodal Cholesky/`LDL^T`, Newton-Raphson contact, and in `M7` Block Lanczos modal, response-spectrum, harmonic, PSD, implicit dynamics, linear buckling). Adds Karman/ASME B31J curved-pipe ovalization & 1/2-flange stiffening, miter bends, B31J directional tee flexibility matrices & SIFs (`i_i, i_o, i_t, i_a`), rigid inline spans, bellows ($P \cdot A_{\text{eff}}$ thrust), unilateral resting shoes + gaps + coupled circular Coulomb friction cones ($\sqrt{F_x^2 + F_y^2} \le \mu F_n$) + optional P-Delta, and 4-step MSS SP-58 spring hanger sizing. | planned |
 | **L1** | `pipecraft-codes` | Pure-SI design code and equipment nozzle evaluators: ASME B31.3, ASME B31J, API 610, NEMA SM 23 (`M3` / v1.0); ASME B31.1, B31.4, B31.8, EN 13480, API 617, API 650, API 661 (`M7` / v1.5). | planned |
 | **L1** | `pipecraft-iso` | Unscaled schematic 3D-to-2D isometric layout engine (nonlinear segment compression), piping/stress iso symbol placement, running/string dimensions, weld/spool numbering, sheet splitting, and Cut-Pipe / BOM / MTO tables. | planned |
 | **L2** | `pipecraft-doc` | Document model, multi-state operating/design/hydro/environmental load-case algebra (`OPE`, `SUS`, `EXP`, `OCC`, `HYD`), bounded undo/redo history, dirty-subgraph invalidation, and definition SHA-256 hashes. | planned |
@@ -60,12 +61,39 @@ depend only on crates in strictly lower layers (`< L_k`).
 
 | Tier | Representation | Used For | Cache Key |
 |---|---|---|---|
-| **Tier 0** | Shader-instanced analytical cylinders, tori, frustums, and support/valve glyphs | Whole-plant orbiting at 60 FPS (`50,000+` components), live routing preview | Graph transform + SKU ID |
-| **Tier 1** | Cached outer-envelope, insulation, and maintenance-clearance triangle meshes + spatial BVH | Broad-phase hard/soft/clearance clash detection and mid-range shading | SKU ID + segment length |
+| **Tier 0** | Camera-relative `48 B` analytical ray-casted cylinders, instanced tori/frustums, compound valve/strainer envelopes, and `< 1.5 px` small-bore/fastener culling ([RFC 0002](rfcs/0002-plant-scale-optimization.md)) | Whole-plant orbiting at 60 FPS (`50,000+` components), live routing preview | Graph transform + SKU ID |
+| **Tier 1** | Topological mated-port/branch adjacency filtering + compound analytical primitives (`O(1)` capsule/cylinder/OBB clashes, including strainer basket pull-out & valve maintenance clearance cylinders) + cached SKU triangle meshes + spatial BVH | Broad-phase and narrow-phase hard/soft/clearance clash detection and mid-range shading | SKU ID + segment length |
 | **Tier 2** | Lazy exact `solidcore` B-rep solids (branch saddle cuts, insulation offsets, weld blends) | Active spool editing, exact collision checks, `solidcore-hlr` GA views, STEP export, and FieldCraft 3D submodels | Topological revision hash |
 
 Heavy solves, clash sweeps, HLR projections, and Tier 2 B-rep builds execute off the window thread
 with progress updates and cooperative cancellation tokens so the viewport remains responsive.
+
+## Graph-to-Stress Lowering & Stress-Circuit Partitioning
+
+To prevent 1D matrix bloat, micro-element ill-conditioning, and whole-plant re-solves without
+losing layout fidelity ([docs/rfcs/0002-plant-scale-optimization.md](rfcs/0002-plant-scale-optimization.md)):
+
+- **Four `StressLowering` rules:** `ElideAndCoalesce` (welds, couplings, gaskets, thermowells,
+  gauges, orifice plates, light start-up strainers -> `0` extra elements, retaining interior
+  `StressEvalStation` SIFs and analytical parabolic moment evaluation; heavy inline flange
+  assemblies keep one `NodalMass` point node), `RigidSpan` (permanent Y/basket/T-strainers, valves,
+  heavy meters -> 1 inhomogeneous kinematic master-slave constraint preserving
+  $\alpha(T)\,\Delta T \cdot L$, Sparks closed-end port fluid pressure thrust, dry/fluid/debris mass,
+  and eccentric CG), `CodeElement` (elbows, miters, tees/olets, reducers, bellows), and
+  `DecoupledBranch` (small-bore vents/drains/bridles with SI $D_{\text{o,branch}} \le 0.0605\text{ m}$
+  (`<= NPS 2 / DN 50`) **and** $(E I)_{\text{run}}/(E I)_{\text{branch}} \ge 25$, subject to
+  non-bridging and rotating-equipment nozzle-spool guards, leaving tributary mass on the header and
+  supporting multi-root imposed-displacement child solves).
+- **`StressCriticality` & `StressCircuit` slicing:** Lines classify as `Critical`, `SpanRuleOnly`,
+  or `Excluded`. `Critical` networks partition at **unconditional** 6-DOF anchors, unconditional
+  rigid equipment nozzles, battery limits, and decoupled branch roots into independent
+  `StressCircuit` subgraphs (`50–2,000` solver nodes; coupled flexible racks merge sharing lines),
+  with post-solve boundary reaction aggregation across shared `SupportId` / `EquipmentId`
+  (`API 610`), so spool edits re-solve only the dirtied circuit (`< 50 ms` linear / `< 250 ms`
+  nonlinear).
+- **`L0` ownership:** Lowered circuit topology and deterministic `10, 20, 30...` stress node aliases
+  live in `pipecraft-graph` (`L0`) so `pipecraft-solver-1d` (`L1`) and `pipecraft-iso` (`L1`) share
+  one lowered view without introducing a horizontal `L1 -> L1` dependency.
 
 ## `Session::execute` Contract
 

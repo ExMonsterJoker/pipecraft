@@ -15,7 +15,7 @@ Status values: **done**, **started**, **planned**.
 | 1 | Single-source graph | Lossy `.pcf` handoffs strip `P`/`T`, friction, gaps, and nozzle limits | One attributed graph drives 3D geometry, 1D/3D stress, isometrics, and MTO |
 | 2 | Persistent topological IDs | Inserting a valve or elbow shifts sequential node numbers | Opaque immutable IDs survive edits; stress aliases (`10, 20, 30...`) auto-generate deterministically |
 | 3 | Live stress feedback while routing | Overstress and nozzle overloads found weeks after layout freezes | Background 1D nonlinear solve colors lines by code utilization ratio during routing |
-| 4 | Plant-scale performance | Eager exact NURBS B-reps exhaust memory on large units | Three-tier LOD (shader-instanced Tier 0 -> envelope Tier 1 -> lazy `solidcore` Tier 2) |
+| 4 | Plant-scale performance | Eager exact NURBS B-reps exhaust memory on large units | Three-tier LOD (analytical ray-cylinder Tier 0 -> analytical/mesh envelope Tier 1 -> lazy `solidcore` Tier 2) |
 | 5 | Coupled pipe racks | Racks treated as infinitely rigid anchors | Pipe rack steel framing supports optional coupled flexible rack stiffness |
 | 6 | Open, git-diffable files | Proprietary binary databases and vendor lock-in | Text-diffable `.pc` / `.pipecraft` packages with SHA-256 manifests and atomic `.bak` saves |
 | 7 | Verifiable engineering math | Black-box solver results without intermediate factors | Equation-transparent reports, public benchmark CI (`tests/oracle/`), and Abaqus/Nastran cross-check decks |
@@ -39,7 +39,8 @@ Status values: **done**, **started**, **planned**.
 | **1D Elements** | Curved pipe / bend element (Karman / ASME B31J pressure-stiffened `k` & SIFs) | M2 | `pipecraft-solver-1d` | planned |
 | **1D Elements** | Miter bend element (closely & widely spaced flexibility and SIFs) | M2 | `pipecraft-solver-1d` | planned |
 | **1D Elements** | Tee / branch element (ASME B31J directional flexibility matrix & `i_i/i_o/i_t/i_a`) | M2 | `pipecraft-solver-1d` | planned |
-| **1D Elements** | Rigid valve & flange element (mass, fluid volume, eccentric actuator CG) | M2 | `pipecraft-solver-1d` | planned |
+| **1D Elements** | Rigid inline span element (valves, Y/basket strainers, heavy meters: thermal growth, debris mass, eccentric CG) | M2 | `pipecraft-solver-1d` | planned |
+| **1D Elements** | Graph-to-stress lowering (elide/coalesce), small-bore decoupling & stress-circuit slicing | M1–M2 | `pipecraft-graph`, `pipecraft-solver-1d` | planned |
 | **1D Elements** | Bellows expansion joint element (spring rates + `P * A_eff` pressure thrust) | M2 | `pipecraft-solver-1d` | planned |
 | **Restraints** | 6-DOF rigid/elastic anchors with imposed thermal/settlement displacements | M3 | `support.place` | planned |
 | **Restraints** | One-way resting shoes (`+Z`) with lift-off & coupled Coulomb friction cone | M3 | `support.place` | planned |
@@ -57,11 +58,11 @@ Status values: **done**, **started**, **planned**.
 | **Design Codes** | Rotating equipment nozzle checks: API 610 & NEMA SM 23 | M3 | `pipecraft-codes` | planned |
 | **Design Codes** | ASME B31.1, B31.4, B31.8 (ALA soil springs), EN 13480 | M7 | `pipecraft-codes` | planned |
 | **Design Codes** | Equipment nozzle checks: API 617, API 650, API 661 | M7 | `pipecraft-codes` | planned |
-| **3D Layout** | Three-tier plant-scale LOD (Tier 0 instanced, Tier 1 envelope, Tier 2 `solidcore`) | M4 | `pipecraft-brep` | planned |
+| **3D Layout** | Three-tier plant-scale LOD (Tier 0 analytical ray-cylinders, Tier 1 compound/mesh envelopes, Tier 2 `solidcore`) | M4 | `pipecraft-brep` | planned |
 | **3D Layout** | Parametric equipment templates & `.craftx` SolidCraft vessel/nozzle links | M4 | `equipment.place` | planned |
 | **3D Layout** | Structural pipe racks (`feature-frames` patterns; rigid & coupled flexible modes) | M4 | `rack.place` | planned |
 | **3D Layout** | Spec-driven 3D routing (`CL`/`BOP`/`TOP` locks, slope, eccentric reducers, loops) | M4 | `pipe.route`, `pipe.branch` | planned |
-| **3D Layout** | Three-class clash detection (hard, soft/insulation, clearance/maintenance) | M4 | `clash.check` | planned |
+| **3D Layout** | Three-class clash detection (`O(1)` analytical capsule/cylinder + Tier 2 `solidcore`: hard, soft, strainer/valve clearance) | M4 | `clash.check` | planned |
 | **Deliverables** | Automated piping & stress isometrics (PDF, SVG, DXF) with continuation sheets | M5 | `iso.generate` | planned |
 | **Deliverables** | Cut-pipe tables, BOM/MTO, weld/spool numbering | M5 | `iso.generate` | planned |
 | **Deliverables** | Equation-transparent calculation report & restraint load summary (PDF/HTML/JSON) | M5 | `stress.report` | planned |
