@@ -27,7 +27,7 @@ Status values: **done**, **started**, **planned**.
 |---|---|---|---|---|
 | **Foundation** | Dual licence, disclaimer, NOTICE, ATTRIBUTION, SECURITY, CoC, AGENTS, ROADMAP | M0 | repo governance docs | done |
 | **Foundation** | Architecture, SI units, dual-repo pin contract, ADR 0001, oracle & format specs | M0 | `docs/architecture.md`, `docs/units.md` | done |
-| **Foundation** | Cargo workspace (`L0`–`L5`), `deny.toml`, `clippy.toml`, `xtask` policy gates | M0 | `cargo xtask ci` | planned |
+| **Foundation** | Cargo workspace (`L0`–`L5`), `deny.toml`, `clippy.toml`, `xtask` policy gates | M0 | `cargo xtask ci` | started |
 | **Data & Catalog** | SI internal unit system (`m, kg, s, N, Pa, K, rad`) & boundary conversions | M1 | `pipecraft-units` | planned |
 | **Data & Catalog** | Immutable topological graph + deterministic stress node aliases (`10, 20, 30...`) | M1 | `pipecraft-graph` | planned |
 | **Data & Catalog** | ASME B36.10M / B36.19M pipe schedules & thicknesses | M1 | `pipecraft-catalog` | planned |

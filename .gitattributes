@@ -1,0 +1,40 @@
+# Default to LF line endings across all platforms.
+* text=auto eol=lf
+
+# Explicit LF for source, config, docs, shaders, and text engineering/golden files.
+.gitattributes text eol=lf
+*.rs text eol=lf
+*.toml text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.wgsl text eol=lf
+*.svg text eol=lf
+*.pcf text eol=lf
+*.inp text eol=lf
+*.bdf text eol=lf
+*.k text eol=lf
+*.step text eol=lf
+*.stp text eol=lf
+*.sh text eol=lf
+
+# PipeCraft and Craft exchange ZIP packages (line-diffable via `unzip -p` textconv).
+*.pc -text diff=pipecraft -linguist-detectable
+*.pipecraft -text diff=pipecraft -linguist-detectable
+*.craftx -text diff=pipecraft -linguist-detectable
+*.sc -text -linguist-detectable
+
+# Binary assets and packed solver payloads.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.pdf binary
+*.ttf binary
+*.otf binary
+*.woff2 binary
+*.glb binary
+*.gltf binary
+*.3mf binary
+*.bin binary
+*.zip binary
