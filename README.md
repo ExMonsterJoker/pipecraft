@@ -20,6 +20,9 @@ PipeCraft eliminates the lossy `.pcf` handoff between 3D plant layout and pipe s
 | [ROADMAP.md](ROADMAP.md) | Milestone roadmap (`M0`–`M8` and continuous tracks) |
 | [docs/parity.md](docs/parity.md) | Capability checklist across elements, codes, layout, deliverables, and bridges |
 | [docs/architecture.md](docs/architecture.md) | Crate layering (`L0`–`L5`), seam rules, and dual-repo pin contract |
+| [docs/rfcs/0001-craftx-piping.md](docs/rfcs/0001-craftx-piping.md) | Piping extensions for `.craftx` (`craft-exchange/1`) vessel, submodel, FFS, and CFD handoffs |
+| [docs/rfcs/0002-plant-scale-optimization.md](docs/rfcs/0002-plant-scale-optimization.md) | Plant-scale lowering, small-bore decoupling, circuit slicing, and analytical cylinder LOD |
+| [docs/rfcs/0003-authoring-graph-and-mcp.md](docs/rfcs/0003-authoring-graph-and-mcp.md) | Three-stage authoring graph, `.pc.toml` blueprints, and agent-first CLI/MCP |
 | [docs/verification.md](docs/verification.md) | Three-tier verification oracle specification (`theory`, `benchmark`, `fixture`) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Contributor workflow, PR rules, and pre-push checklist |
 | [AGENTS.md](AGENTS.md) | Hard clean-room, crash-safety, determinism, and engineering rules |
@@ -42,6 +45,7 @@ cargo xtask licences       # check permissive dependency policy (cargo-deny)
 cargo xtask wasm           # verify wasm32-unknown-unknown build parity below apps
 cargo xtask oracle         # run closed-form theory & public benchmark verification cases
 
+pipecraft-cli apply unit.pc.toml --out project.pc
 pipecraft-cli check project.pc --code b31.3 --fail-above 1.0
 pipecraft-cli solve project.pc --report report.json --pdf report.pdf
 pipecraft-cli iso project.pc --line 6"-P-1001-A1 --out isos/

@@ -166,7 +166,7 @@ Each `Line` or segment range stores structured process and physical states:
   - Orthogonal and angled routing compass aligned to plant North or local skewed axes, with explicit snapping to equipment nozzles, rack beams, existing centerlines, and coordinates.
   - **Elevation Lock Modes:** `CL` (Centerline), `BOP` (Bottom of Pipe, resting directly on top of steel), and `TOP` (Top of Pipe). When changing line size on a `BOP`-locked rack run, PipeCraft automatically inserts an **eccentric flat-on-bottom reducer**.
   - **Slope / Drainage Constraints:** Maintain exact continuous slope (e.g., `1:100`, `0.5%`, or `1/8 in/ft`) across connected runs and auto-adjust vertical drop legs.
-  - **Auto-Fitting Insertion & Expansion Loops:** Automatically inserts elbows at direction changes, reducers on size transitions, tees/olets on branches, and paired flange-gasket-bolt assemblies when mating to flanged valves or nozzles. Includes a parametric U/Z/L **Expansion Loop Builder** tied to thermal growth estimates.
+  - **Auto-Fitting Insertion, 6-Way Manhattan Closure & Engineering Templates:** Represents corners as single tangent-intersection `Workpoint`s and pure inline items/supports as `StationAnchor` edge offsets (`FromStart`/`FromEnd`/`Ratio`; [RFC 0003](rfcs/0003-authoring-graph-and-mcp.md)). Automatically synthesizes elbows, reducers, tees/olets, and paired flange-gasket-bolt kits in Stage 2 with setback overlap guards. `connect_to` runs deterministic 6-permutation clash-filtered Manhattan closure (`< 1 ms`, mandatory nozzle straight stub, explicit `ClosureBlockedError` when blocked). Includes `template.*` assembly macros (`expansion_loop`, `control_valve_station`, `pump_trim`, `branch_takeoff`).
 - **FR-2.4 Three-Class Clash Detection:** Continuous background spatial index running topological mated-port/branch adjacency filtering, `O(1)` analytical cylinder/capsule/OBB narrow-phase filtering, lazy Tier 2 `solidcore` verification, and an explicit `ClashBudgetExceeded` pair-cap guard ([RFC 0002](rfcs/0002-plant-scale-optimization.md)):
   - **Hard Clashes:** Steel/pipe/valve/equipment solid penetration (Tier 1 analytical/BVH broad & narrow phase -> Tier 2 exact `solidcore` verification for non-primitive bodies).
   - **Soft Clashes:** Insulation envelope, fireproofing, or heat-tracing overlap.
@@ -239,7 +239,7 @@ PipeCraft intentionally does **not** duplicate a 3D brick/shell continuum solver
 - **FR-6.1 Automated Piping Isometric Drawings (v1.0):**
   - Unscaled schematic 3D-to-2D isometric projection with nonlinear segment compression (stretching short fittings/valves for legibility, compressing long straight pipe runs).
   - Automated running & string dimensions, `CL` / `BOP` elevations, flow arrows, line-number/spec callouts, north arrow, support tags, shop vs field weld numbering, automatic spool break allocation, and sheet-split continuation labels (`CONT'D ON SHT 2`).
-  - Integrated Cut-Pipe Table, Bill of Materials (BOM) / Material Take-Off (MTO), and Weld Summary exported to **PDF, SVG, and DXF**.
+  - Integrated Cut-Pipe Table, Bill of Materials (BOM) / Material Take-Off (MTO), and Weld Summary exported to **PDF, SVG, and DXF** (with optional **PNG** preview rasterization via `resvg` / `tiny-skia` / `png` in `pipecraft-io`; [ADR 0001](adr/0001-libraries.md)).
 - **FR-6.2 Stress Isometrics & Auditable Calculation Reports (v1.0):**
   - Stress Iso showing node aliases, restraint symbols/tags, spring settings, governing peak stress ratio location, and thermal movement arrows.
   - Equation-transparent calculation report (**PDF, HTML, JSON**) listing design basis, load cases, exact code clauses, intermediate factors (`Z`, `i_i`, `i_o`, `i_t`, `i_a`, `k`, `S_L`, `S_E`, `S_A`, `f`), governing node envelopes, equipment nozzle checks, spring datasheets, and civil/structural **Restraint Load Summary Matrix** (min/max per direction + concurrent friction envelopes).
@@ -253,11 +253,12 @@ PipeCraft intentionally does **not** duplicate a 3D brick/shell continuum solver
 
 - **FR-7.1 Command-First Design:** Every user-visible action maps to a registered `CommandSpec` in `pipecraft-engine` with strict JSON Schema input/output contracts, dotted lowercase IDs (`pipe.route`, `pipe.branch`, `spec.assign`, `equipment.place`, `support.place`, `stress.solve`, `stress.size_hangers`, `clash.check`, `iso.generate`, `bridge.export_fieldcraft_submodel`), deterministic results, and zero modal dialogs on programmatic invocation.
 - **FR-7.2 Headless CLI (`pipecraft-cli`):**
+  - `pipecraft-cli apply unit.pc.toml --out project.pc` (applies declarative `.pc.toml` piping blueprints atomically; [RFC 0003](rfcs/0003-authoring-graph-and-mcp.md)).
   - `pipecraft-cli check project.pc --code b31.3 --fail-above 1.0` (CI gate returning non-zero exit code on code failures or clashes).
   - `pipecraft-cli solve project.pc --report report.json --pdf report.pdf`.
   - `pipecraft-cli iso project.pc --line 6"-P-1001-A1 --out isos/`.
   - `pipecraft-cli export project.pc --format pcf|step|bom-csv`.
-- **FR-7.3 MCP Server (`pipecraft-mcp`):** Exposes PipeCraft's engine commands over `mcp-server` so AI agents can import a line list, route pipe around racks, run `stress.solve`, inspect overstressed nodes/nozzles, insert expansion loops or reposition guides, re-solve until all ASME B31.3 and API 610 checks pass, and output checked fabrication isometrics.
+- **FR-7.3 MCP Server (`pipecraft-mcp`):** Exposes a lean core MCP toolset (`--all-tools` opt-in, `--compact`, `--structured`) over headless stdio, loopback `--connect`, or loopback Bearer `--http` with `--allow-path` sandbox roots ([RFC 0003](rfcs/0003-authoring-graph-and-mcp.md)). AI agents combine declarative `.pc.toml` blueprints (`blueprint.apply`) with surgical `CommandSpec` / atomic `batch` calls, reading compact `graph.inspect` topological walks, `spatial.corridor` rack occupancy, causal `stress.solve`/`clash.check` digests, and schematic 2D Stress Isometrics to iterate until all ASME B31.3 and API 610 checks pass.
 
 ---
 

@@ -52,7 +52,7 @@ bit-for-bit determinism.
 
 ### 6. Aligned Foundation Crates
 Match SolidCraft and FieldCraft crate versions to avoid duplicate builds:
-`serde 1`, `serde_json 1` (`float_roundtrip`, `raw_value`), `thiserror 2`, `sha2 0.11`,
+`serde 1`, `serde_json 1` (`float_roundtrip`, `raw_value`), `toml 1` (`MIT OR Apache-2.0`, aligned with SolidCraft; `preserve_order` off / `BTreeMap` canonical output for `.pc.toml` declarative blueprints; [RFC 0003](../rfcs/0003-authoring-graph-and-mcp.md)), `resvg 0.50` (`MIT OR Apache-2.0`, `default-features = false`, SVG-to-PNG rasterization with vector-outline text and zero system-font/file access), `tiny-skia 0.12` (`BSD-3-Clause`, pure-Rust rasterizer, `wasm32`-clean), `png 0.18` (`MIT OR Apache-2.0`, PNG encoder aligned with SolidCraft/FieldCraft), `thiserror 2`, `sha2 0.11`,
 `zip 9` (deflate), `ruzstd 0.9` (`std`, `hash`), `quick-xml 0.42`, and `web-time 1.1`.
 
 ### 7. Rejected / Forbidden Codebases

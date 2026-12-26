@@ -11,10 +11,10 @@ WebAssembly share identical code.
 | Part | Required | Contents |
 |---|---|---|
 | `manifest.json` | Yes | `format: "pipecraft/1"`, `generator`, `source_id`, `revision`, `links` (external `.craftx` / STEP references), `view` (camera/visibility), and `parts` map with exact `bytes` and `sha256` of every other part. |
-| `graph.json` | Yes | Attributed piping network in strict SI ([docs/units.md](../units.md)): persistent IDs, stress node aliases, geometry topology, line criticality, stress-lowering overrides, supports, nozzles, and optional `display_units`. |
+| `graph.json` | Yes | Stage 1 `AuthoringGraph` (`Workpoint`s, constant-`NPS` `RunEdge`s, `StationAnchor` inline offsets) in strict SI ([docs/units.md](../units.md); [RFC 0003](../rfcs/0003-authoring-graph-and-mcp.md)): persistent Stage 1 IDs, optional `external_key` blueprint aliases, deterministic Stage 2/3 ID derivation inputs, stress node aliases, line criticality, stress-lowering overrides (`StressLoweringOverride`, `keep_stress_node`), supports, nozzles, and optional `display_units`. |
 | `specs.json` | Yes | Piping specs, branch tables, material property cards (SI), and dimensional overrides. |
 | `cases.json` | Yes | Design/operating/hydro/environmental states and load-case algebra (`OPE`, `SUS`, `EXP`, `OCC`, `HYD`) in SI. |
-| `journal.json` | Yes | `{"units": "<DisplaySystem>", "commands": [...]}` command history replayable as a script. |
+| `journal.json` | Yes | `{"units": "<DisplaySystem>", "commands": [...]}` command history sharing the canonical JSON command-batch schema. |
 | `geometry/<file>` | No | Embedded copy of referenced SolidCraft / STEP geometry (only when saved with `"geometry": "embed"`). |
 | `results/<case_id>.bin` | No | Packed solver results per load case: little-endian magic `"PCRSLT01"`, blocks indexed by `(CircuitId, 32-byte circuit_definition_sha256)` ([RFC 0002](../rfcs/0002-plant-scale-optimization.md)) so single-circuit dirty re-solves invalidate or update individual circuits without marking untouched circuits stale, storing displacements, reactions, stresses, spring selections, and nozzle checks in SI. |
 
