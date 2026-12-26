@@ -30,6 +30,7 @@ Status values: **done**, **started**, **planned**.
 | **Foundation** | Cargo workspace (`L0`–`L5`), `deny.toml`, `clippy.toml`, `xtask` policy gates | M0 | `cargo xtask ci` | started |
 | **Data & Catalog** | SI internal unit system (`m, kg, s, N, Pa, K, rad`) & boundary conversions | M1 | `pipecraft-units` | planned |
 | **Data & Catalog** | Immutable topological graph + deterministic stress node aliases (`10, 20, 30...`) | M1 | `pipecraft-graph` | planned |
+| **Data & Catalog** | Stage 1 `AuthoringGraph` (`Workpoint`/`StationAnchor`) & Stage 2 setback compiler ([RFC 0003](rfcs/0003-authoring-graph-and-mcp.md)) | M1 | `pipecraft-graph` | planned |
 | **Data & Catalog** | ASME B36.10M / B36.19M pipe schedules & thicknesses | M1 | `pipecraft-catalog` | planned |
 | **Data & Catalog** | ASME B16.9 buttweld fittings & ASME B16.11 SW/threaded fittings | M1 | `pipecraft-catalog` | planned |
 | **Data & Catalog** | ASME B16.5 / B16.47 flanges, ASME B16.10 valves (eccentric CG), MSS SP-97 olets | M1 | `pipecraft-catalog` | planned |
@@ -61,13 +62,14 @@ Status values: **done**, **started**, **planned**.
 | **3D Layout** | Three-tier plant-scale LOD (Tier 0 analytical ray-cylinders, Tier 1 compound/mesh envelopes, Tier 2 `solidcore`) | M4 | `pipecraft-brep` | planned |
 | **3D Layout** | Parametric equipment templates & `.craftx` SolidCraft vessel/nozzle links | M4 | `equipment.place` | planned |
 | **3D Layout** | Structural pipe racks (`feature-frames` patterns; rigid & coupled flexible modes) | M4 | `rack.place` | planned |
-| **3D Layout** | Spec-driven 3D routing (`CL`/`BOP`/`TOP` locks, slope, eccentric reducers, loops) | M4 | `pipe.route`, `pipe.branch` | planned |
+| **3D Layout** | Spec-driven 3D routing (`CL`/`BOP`/`TOP` locks, slope, eccentric reducers, 6-way Manhattan `connect_to`, `template.*` macros) | M4 | `pipe.route`, `pipe.branch`, `template.*` | planned |
 | **3D Layout** | Three-class clash detection (`O(1)` analytical capsule/cylinder + Tier 2 `solidcore`: hard, soft, strainer/valve clearance) | M4 | `clash.check` | planned |
-| **Deliverables** | Automated piping & stress isometrics (PDF, SVG, DXF) with continuation sheets | M5 | `iso.generate` | planned |
+| **Deliverables** | Automated piping & stress isometrics (PDF, SVG, DXF; PNG preview via `resvg`/`tiny-skia`/`png`) with continuation sheets | M5 | `iso.generate` | planned |
 | **Deliverables** | Cut-pipe tables, BOM/MTO, weld/spool numbering | M5 | `iso.generate` | planned |
 | **Deliverables** | Equation-transparent calculation report & restraint load summary (PDF/HTML/JSON) | M5 | `stress.report` | planned |
 | **Deliverables** | Orthographic GA plans, elevations & sections (`solidcore-hlr`: PDF/SVG/DXF) | M5 | `drawing.ga` | planned |
 | **Exchange & I/O** | `.pc` / `.pipecraft` package (`pipecraft/1` manifest, SHA-256, journal, atomic `.bak`) | M1 | `file.open`, `file.save` | planned |
+| **Exchange & I/O** | Declarative `.pc.toml` blueprints (`blueprint.apply` / `blueprint.export`) | M4–M6 | `pipecraft-io`, `pipecraft-engine` | planned |
 | **Exchange & I/O** | Line List editor, CSV import, DEXPI XML/JSON P&ID import, bidirectional `.pcf` | M5 | `pipecraft-io` | planned |
 | **Exchange & I/O** | STEP AP214/AP242 export & glTF/3MF preview mesh export | M5 | `pipecraft-io` | planned |
 | **Exchange & I/O** | Cross-check solver decks: Abaqus `.inp`, Nastran `.bdf`, LS-DYNA `.k` (`fieldcraft-decks`) | M2 | `deck.write` | planned |
@@ -78,5 +80,6 @@ Status values: **done**, **started**, **planned**.
 | **3D Bridge** | API 579-1 / ASME FFS-1 Part 9 weld flaw & `WARP3D` `J`-integral FFS bridge | M8 | `bridge.export_ffs_part9` | planned |
 | **3D Bridge** | FIV & thermal mixing-tee CFD handoff (`fieldcraft-lbm-gpu` / `fieldcraft-fv-gpu`) | M8 | `bridge.export_cfd` | planned |
 | **UI & Agents** | Desktop & WebAssembly front end (`solidcraft-ui-kit`, no `solidcraft-look`) | M6 | `pipecraft-ui` | planned |
-| **UI & Agents** | Headless CLI (`check`, `solve`, `iso`, `export`) | M6 | `pipecraft-cli` | planned |
-| **UI & Agents** | MCP server exposing `CommandSpec` tools | M6 | `pipecraft-mcp` | planned |
+| **UI & Agents** | Headless CLI (`apply`, `check`, `solve`, `iso`, `export`) | M6 | `pipecraft-cli` | planned |
+| **UI & Agents** | Spatial inspection & causal diagnostic commands (`graph.inspect`, `spatial.corridor`, causal `stress.solve`/`clash.check`) | M6 | `pipecraft-engine` (`L4`) | planned |
+| **UI & Agents** | MCP server (thin transport/formatting adapter: lean core tools, atomic `batch`, `--compact`/`--structured`) | M6 | `pipecraft-mcp` (`L5`) | planned |
